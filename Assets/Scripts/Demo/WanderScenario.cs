@@ -6,16 +6,17 @@ namespace GameAI.Demo
 {
     public class WanderScenario : Scenario
     {
-        public override string Title => "Wander";
+        public override string Title => "Wander: блуждание";
         public override string Description =>
-            "Each agent projects a circle in front of itself and moves a point randomly along it. " +
-            "The agent turns to face that point (Face, built on Align) and accelerates forward, " +
-            "which gives smooth random motion instead of jitter. " +
-            "Containment has higher priority and turns agents back near the border.";
+            "Если каждый кадр выбирать случайное направление, агент будет дрожать на месте. Поэтому Wander делает иначе: перед агентом висит окружность (жёлтая у первого агента), и по ней понемногу случайно сдвигается точка.\n" +
+            "\n" +
+            "Агент поворачивается к этой точке (поведение Face, которое строится на Align) и едет вперёд. Получается плавное случайное движение.\n" +
+            "\n" +
+            "У краёв поля включается Containment. У него приоритет выше, и он разворачивает агента к центру.";
 
         public override (Color color, string label)[] Legend => new[]
         {
-            (Palette.Player, "Wander circle and point of the first agent"),
+            (Palette.Player, "Окружность и точка блуждания первого агента"),
         };
 
         readonly List<Wander> wanderers = new List<Wander>();
@@ -64,11 +65,11 @@ namespace GameAI.Demo
 
         public override void DrawPanel()
         {
-            GUILayout.Label($"Rate (randomness): {rate:0}°");
+            GUILayout.Label($"Случайность поворота: {rate:0}°");
             float r = GUILayout.HorizontalSlider(rate, 0f, 90f);
-            GUILayout.Label($"Circle radius: {radius:0.0} m");
+            GUILayout.Label($"Радиус окружности: {radius:0.0} м");
             float rad = GUILayout.HorizontalSlider(radius, 0.2f, 4f);
-            GUILayout.Label($"Circle offset: {offset:0.0} m");
+            GUILayout.Label($"Вынос окружности: {offset:0.0} м");
             float off = GUILayout.HorizontalSlider(offset, 0.5f, 6f);
             if (!Mathf.Approximately(r, rate) || !Mathf.Approximately(rad, radius) || !Mathf.Approximately(off, offset))
             {

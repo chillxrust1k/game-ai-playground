@@ -5,19 +5,20 @@ namespace GameAI.Demo
 {
     public class PursueEvadeScenario : Scenario
     {
-        public override string Title => "Pursue vs Seek, and Evade";
+        public override string Title => "Pursue против Seek и Evade";
         public override string Description =>
-            "The green agent wanders around. The grey hunter uses plain Seek and chases the current position; " +
-            "the orange one uses Pursue and aims at where the target will be (the small orange dot). " +
-            "Every catch counts and the hunter respawns in a corner. " +
-            "The teal agent evades the orange hunter using the same prediction.";
+            "Зелёный агент блуждает. Серый охотник использует Seek: бежит туда, где цель находится сейчас, и всё время догоняет её хвост.\n" +
+            "\n" +
+            "Оранжевый использует Pursue: оценивает, сколько ему бежать до цели (расстояние / своя скорость), и целится в точку, где цель окажется через это время. Эта точка показана маленьким оранжевым шаром. Сравни счётчики поимок.\n" +
+            "\n" +
+            "Бирюзовый агент делает Evade: тот же прогноз, только наоборот, он убегает от будущей позиции оранжевого охотника.";
 
         public override (Color color, string label)[] Legend => new[]
         {
-            (Palette.Green, "Wandering target"),
-            (Palette.Grey, "Seek hunter"),
-            (Palette.Orange, "Pursue hunter + prediction"),
-            (Palette.Teal, "Evade from the orange hunter"),
+            (Palette.Green, "Блуждающая цель"),
+            (Palette.Grey, "Охотник на Seek"),
+            (Palette.Orange, "Охотник на Pursue и его прогноз"),
+            (Palette.Teal, "Evade от оранжевого охотника"),
         };
 
         Agent prey, seekHunter, pursueHunter;
@@ -42,7 +43,7 @@ namespace GameAI.Demo
             wander.rate = 25f;
             F.Trail(prey.gameObject, Palette.Green, 2f);
 
-            seekHunter = F.Agent("Seek hunter", Palette.Grey, Corners[0], 4.6f, 10f);
+            seekHunter = F.Agent("Охотник на Seek", Palette.Grey, Corners[0], 4.6f, 10f);
             seekHunter.gameObject.AddComponent<Seek>().target = prey.gameObject;
             F.Trail(seekHunter.gameObject, Palette.Grey, 1.5f);
 
@@ -100,10 +101,10 @@ namespace GameAI.Demo
 
         public override void DrawPanel()
         {
-            GUILayout.Label($"Catches in {elapsed:0} s:");
-            GUILayout.Label($"   Seek (grey): <b>{seekCatches}</b>");
-            GUILayout.Label($"   Pursue (orange): <b>{pursueCatches}</b>");
-            GUILayout.Label($"Prediction horizon: {pursue.maxPrediction:0.0} s");
+            GUILayout.Label($"Поимок за {elapsed:0} с:");
+            GUILayout.Label($"   Seek (серый): <b>{seekCatches}</b>");
+            GUILayout.Label($"   Pursue (оранжевый): <b>{pursueCatches}</b>");
+            GUILayout.Label($"Горизонт прогноза: {pursue.maxPrediction:0.0} с");
             pursue.maxPrediction = GUILayout.HorizontalSlider(pursue.maxPrediction, 0.1f, 3f);
         }
     }

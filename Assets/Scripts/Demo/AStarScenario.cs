@@ -7,20 +7,21 @@ namespace GameAI.Demo
 {
     public class AStarScenario : Scenario
     {
-        public override string Title => "A* on a visibility graph";
+        public override string Title => "A* на графе видимости";
         public override string Description =>
-            "Graph vertices sit just outside the corners of every wall; two vertices are connected when an " +
-            "agent-sized sphere can travel between them without touching a wall. A* finds the shortest route " +
-            "(binary-heap open list, Euclidean heuristic), the path is shortened by skipping vertices that are " +
-            "directly visible, and the agent follows it with the path follower.";
-        public override string Controls => "Click: set the destination";
+            "Граф видимости: вершины стоят чуть снаружи углов каждой стены. Две вершины соединяются ребром, если между ними пролетает шар размером с агента и не задевает стену.\n" +
+            "\n" +
+            "A* ищет кратчайший маршрут. Он раскрывает вершины в порядке g + h, где g — уже пройденный путь, а h — прямое расстояние до цели (эвристика). Очередь хранится в бинарной куче. Без эвристики получается алгоритм Дейкстры, и вершин раскрывается больше: сравни счётчик.\n" +
+            "\n" +
+            "Потом путь спрямляется (лишние вершины, через которые цель и так видна, выкидываются), и агент едет по нему.";
+        public override string Controls => "Клик: выбрать точку назначения";
 
         public override (Color color, string label)[] Legend => new[]
         {
-            (Palette.Red, "Agent"),
-            (Palette.Green, "Path found by A*"),
-            (Palette.Player, "Destination"),
-            (Palette.Grey, "Visibility graph"),
+            (Palette.Red, "Агент"),
+            (Palette.Green, "Путь, найденный A*"),
+            (Palette.Player, "Точка назначения"),
+            (Palette.Grey, "Граф видимости"),
         };
 
         static readonly (Vector3 center, Vector3 size)[] Walls =
@@ -112,7 +113,7 @@ namespace GameAI.Demo
                 }
             }
             lastVertices = graph.Vertices.Count;
-            status = $"Graph: {lastVertices} vertices, {edges} edges";
+            status = $"Граф: вершин {lastVertices}, рёбер {edges}";
             graphReady = true;
             SetGoal(goal.transform.position);
         }
@@ -199,17 +200,17 @@ namespace GameAI.Demo
 
         public override void DrawPanel()
         {
-            showGraph = GUILayout.Toggle(showGraph, " Show visibility graph");
-            bool h = GUILayout.Toggle(useHeuristic, " Use heuristic (off = Dijkstra)");
+            showGraph = GUILayout.Toggle(showGraph, " Показывать граф видимости");
+            bool h = GUILayout.Toggle(useHeuristic, " Эвристика (выкл. = Дейкстра)");
             if (h != useHeuristic)
             {
                 useHeuristic = h;
                 if (graphReady) SetGoal(goal.transform.position);
             }
-            autoGoal = GUILayout.Toggle(autoGoal, " Pick destinations automatically");
+            autoGoal = GUILayout.Toggle(autoGoal, " Выбирать цели автоматически");
             GUILayout.Label(status);
-            GUILayout.Label($"Last search expanded <b>{lastExpanded}</b> of {lastVertices} vertices");
-            GUILayout.Label($"Path length: {lastLength:0.0} m");
+            GUILayout.Label($"Последний поиск раскрыл <b>{lastExpanded}</b> из {lastVertices} вершин");
+            GUILayout.Label($"Длина пути: {lastLength:0.0} м");
         }
     }
 }

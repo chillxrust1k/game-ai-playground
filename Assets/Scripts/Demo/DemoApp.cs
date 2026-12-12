@@ -16,7 +16,7 @@ namespace GameAI.Demo
         public Material lineMaterial;
         public Camera mainCamera;
 
-        const float PanelWidth = 340f;
+        const float PanelWidth = 370f;
 
         readonly Func<Scenario>[] scenarios =
         {
@@ -30,7 +30,7 @@ namespace GameAI.Demo
         };
 
         static readonly string[] ShortNames =
-            { "Seek / Flee", "Pursue / Evade", "Arrive + Avoid", "Wander", "Paths", "Ballistics", "A* search" };
+            { "Seek / Flee", "Pursue / Evade", "Arrive + обход", "Wander: блуждание", "Пути", "Баллистика", "Поиск пути A*" };
 
         readonly Dictionary<Color, Material> materialCache = new Dictionary<Color, Material>();
         Scenario current;
@@ -39,6 +39,7 @@ namespace GameAI.Demo
         Vector2 scroll;
         GUIStyle title, body, small, button, buttonActive, box;
         Texture2D white;
+        Font regularFont, boldFont;
         readonly Dictionary<Color, Texture2D> swatches = new Dictionary<Color, Texture2D>();
 
         /// <summary>1x1 texture of a colour. Drawing it untinted keeps the colour exact in linear space.</summary>
@@ -109,8 +110,13 @@ namespace GameAI.Demo
             if (white != null && title.fontSize == Mathf.RoundToInt(20 * scale)) return;
 
             white = Texture2D.whiteTexture;
+            // Inter (SIL OFL) ships with the build: the default font has no Cyrillic glyphs in WebGL.
+            if (regularFont == null) regularFont = Resources.Load<Font>("Fonts/Inter-Regular");
+            if (boldFont == null) boldFont = Resources.Load<Font>("Fonts/Inter-Bold");
+            if (regularFont != null) GUI.skin.font = regularFont;
             int fs = Mathf.RoundToInt(14 * scale);
             title = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(20 * scale), fontStyle = FontStyle.Bold, richText = true, wordWrap = true };
+            if (boldFont != null) { title.font = boldFont; title.fontStyle = FontStyle.Normal; }
             title.normal.textColor = Color.white;
             body = new GUIStyle(GUI.skin.label) { fontSize = fs, richText = true, wordWrap = true };
             body.normal.textColor = new Color(0.86f, 0.88f, 0.92f);
@@ -118,6 +124,7 @@ namespace GameAI.Demo
             small.normal.textColor = new Color(0.62f, 0.66f, 0.74f);
             button = new GUIStyle(GUI.skin.button) { fontSize = fs, alignment = TextAnchor.MiddleLeft, padding = new RectOffset(10, 6, 6, 6) };
             buttonActive = new GUIStyle(button) { fontStyle = FontStyle.Bold };
+            if (boldFont != null) { buttonActive.font = boldFont; buttonActive.fontStyle = FontStyle.Normal; }
             buttonActive.normal.textColor = buttonActive.hover.textColor = Palette.Player;
             box = new GUIStyle { padding = new RectOffset(14, 14, 12, 12) };
 
@@ -143,7 +150,7 @@ namespace GameAI.Demo
             scroll = GUILayout.BeginScrollView(scroll);
 
             GUILayout.Label("Game AI Playground", title);
-            GUILayout.Label("Steering, path following, ballistics and A* in Unity", small);
+            GUILayout.Label("Игровой ИИ на Unity: поведения движения, пути, баллистика и A*", small);
             GUILayout.Space(8 * scale);
 
             for (int i = 0; i < ShortNames.Length; i++)
@@ -168,7 +175,7 @@ namespace GameAI.Demo
             current.DrawPanel();
 
             GUILayout.Space(12 * scale);
-            GUILayout.Label("Keys 1-7: switch demo · R: restart", small);
+            GUILayout.Label("Клавиши 1-7: сменить сценарий · R: перезапуск", small);
             GUILayout.EndScrollView();
             GUILayout.EndArea();
         }

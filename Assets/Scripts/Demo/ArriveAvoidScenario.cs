@@ -6,19 +6,20 @@ namespace GameAI.Demo
 {
     public class ArriveAvoidScenario : Scenario
     {
-        public override string Title => "Arrive with obstacle avoidance";
+        public override string Title => "Arrive и обход препятствий";
         public override string Description =>
-            "Arrive slows down inside the outer circle and stops at the flag. " +
-            "Obstacle avoidance pushes the agent sideways from the nearest pillar. " +
-            "Both run at once and are mixed by weighted blending. " +
-            "Turn avoidance off to see the agent walk straight through the pillars.";
-        public override string Controls => "Click: move the flag";
+            "Arrive: вне зелёного круга агент идёт на полной скорости, внутри замедляется пропорционально расстоянию и мягко останавливается у флажка. В отличие от Seek, он не проскакивает цель.\n" +
+            "\n" +
+            "Обход препятствий: если колонна ближе оранжевого круга и находится впереди, агента толкает вбок от неё, и чем ближе колонна, тем сильнее.\n" +
+            "\n" +
+            "Оба поведения работают одновременно, их ускорения складываются с весами (blended steering). Выключи обход, и агент пойдёт сквозь колонны.";
+        public override string Controls => "Клик: переставить флажок";
 
         public override (Color color, string label)[] Legend => new[]
         {
-            (Palette.Red, "Agent (Arrive + Avoid, blended)"),
-            (Palette.Green, "Flag and slow-down radius"),
-            (Palette.Orange, "Avoidance radius"),
+            (Palette.Red, "Агент: Arrive + обход (смешивание)"),
+            (Palette.Green, "Флажок и радиус торможения"),
+            (Palette.Orange, "Радиус обхода"),
         };
 
         readonly List<Vector3> pillarPositions = new List<Vector3>
@@ -94,15 +95,15 @@ namespace GameAI.Demo
 
         public override void DrawPanel()
         {
-            bool on = GUILayout.Toggle(avoidOn, " Obstacle avoidance");
+            bool on = GUILayout.Toggle(avoidOn, " Обход препятствий");
             if (on != avoidOn)
             {
                 avoidOn = on;
                 blend.behaviours[1] = new BlendedSteering.Entry { behaviour = avoidance, weight = on ? 1f : 0f };
             }
-            autoMove = GUILayout.Toggle(autoMove, " Move the flag automatically");
-            GUILayout.Label($"Speed: {agent.velocity.magnitude:0.0} / {agent.maxSpeed:0.0} m/s");
-            GUILayout.Label($"Slow-down radius: {arrive.slowRadius:0.0} m");
+            autoMove = GUILayout.Toggle(autoMove, " Двигать флажок автоматически");
+            GUILayout.Label($"Скорость: {agent.velocity.magnitude:0.0} / {agent.maxSpeed:0.0} м/с");
+            GUILayout.Label($"Радиус торможения: {arrive.slowRadius:0.0} м");
             arrive.slowRadius = GUILayout.HorizontalSlider(arrive.slowRadius, 1f, 8f);
         }
     }

@@ -5,20 +5,21 @@ namespace GameAI.Demo
 {
     public class SeekFleeScenario : Scenario
     {
-        public override string Title => "Seek, Flee and a simple decision";
+        public override string Title => "Seek, Flee и простое решение";
         public override string Description =>
-            "Seek accelerates straight at you and overshoots, because it never brakes. " +
-            "Leave runs away and calms down once it is far enough. " +
-            "The purple agent pursues you while you are far and evades when you come close: " +
-            "a two-state decision with hysteresis.";
-        public override string Controls => "WASD / arrows: move the yellow player";
+            "Seek: каждый кадр ускоряется прямо к цели на полной мощности. Тормозить он не умеет, поэтому проскакивает цель и кружит вокруг неё.\n" +
+            "\n" +
+            "Leave (бегство с радиусами): внутри малого радиуса удирает на полной скорости, ближе к большому кругу замедляется, за ним успокаивается и стоит.\n" +
+            "\n" +
+            "Фиолетовый агент принимает простое решение. Пока ты далеко, он преследует (Pursue), а когда подходишь ближе 4 м, уклоняется (Evade). Чтобы он не дёргался на границе, обратно он переключается только после 6 м (гистерезис).";
+        public override string Controls => "WASD / стрелки: двигать жёлтого игрока";
 
         public override (Color color, string label)[] Legend => new[]
         {
-            (Palette.Player, "You"),
+            (Palette.Player, "Ты (игрок)"),
             (Palette.Red, "Seek"),
-            (Palette.Blue, "Leave (flee with radii)"),
-            (Palette.Purple, "Pursue / Evade switch"),
+            (Palette.Blue, "Leave: бегство с радиусами"),
+            (Palette.Purple, "Переключение Pursue / Evade"),
         };
 
         DistanceSwitch decision;
@@ -74,9 +75,9 @@ namespace GameAI.Demo
 
         public override void DrawPanel()
         {
-            GUILayout.Label("Purple agent: " + (decision.IsNear ? "<b>evading</b> (too close)" : "<b>pursuing</b>"));
+            GUILayout.Label("Фиолетовый: " + (decision.IsNear ? "<b>уклоняется</b> (ты слишком близко)" : "<b>преследует</b>"));
             float d = Vector3.Distance(player.position, fleer.position);
-            GUILayout.Label($"Distance to the blue agent: {d:0.0} m");
+            GUILayout.Label($"До синего агента: {d:0.0} м");
         }
     }
 }

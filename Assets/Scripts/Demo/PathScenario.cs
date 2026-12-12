@@ -6,21 +6,20 @@ namespace GameAI.Demo
 {
     public class PathScenario : Scenario
     {
-        public override string Title => "Path following";
+        public override string Title => "Следование по пути";
         public override string Description =>
-            "Left: three agents follow a looped path. Each one projects itself onto the path and seeks a point " +
-            "a few metres ahead (the path offset), so corners get cut smoothly. " +
-            "Right: one agent visits scattered waypoints, always going to the nearest unvisited one " +
-            "(a greedy tour), and starts over when all are visited.";
+            "Слева три агента едут по замкнутому пути. Каждый кадр агент находит ближайшую к себе точку на пути, но ищет только рядом с прошлой, чтобы не перескочить на соседний луч звезды. Потом он целится в точку на несколько метров дальше по пути (упреждение). Чем больше упреждение, тем сильнее агент срезает углы.\n" +
+            "\n" +
+            "Справа агент обходит разбросанные точки жадным алгоритмом: всегда идёт к ближайшей непосещённой. Зелёная линия показывает порядок обхода. Когда все точки пройдены, он начинает заново.";
 
         public override (Color color, string label)[] Legend => new[]
         {
-            (Palette.Purple, "Path"),
-            (Palette.Red, "Small offset"),
-            (Palette.Orange, "Medium offset"),
-            (Palette.Blue, "Large offset"),
-            (Palette.Player, "Next waypoint"),
-            (Palette.Grey, "Visited waypoint"),
+            (Palette.Purple, "Путь"),
+            (Palette.Red, "Малое упреждение"),
+            (Palette.Orange, "Среднее упреждение"),
+            (Palette.Blue, "Большое упреждение"),
+            (Palette.Player, "Следующая точка"),
+            (Palette.Grey, "Посещённая точка"),
         };
 
         readonly List<PathFollower> followers = new List<PathFollower>();
@@ -41,7 +40,7 @@ namespace GameAI.Demo
                 float r = i % 2 == 0 ? 6.5f : 3.2f;
                 points.Add(c + new Vector3(Mathf.Sin(a) * r, 0f, Mathf.Cos(a) * r));
             }
-            Path path = F.Empty("Path", Vector3.zero).AddComponent<Path>();
+            Path path = F.Empty("Путь", Vector3.zero).AddComponent<Path>();
             path.SetPoints(points, true);
             DemoFactory.SetPolyline(F.Line("Path line", Palette.Purple, 0.08f), points, 0.04f, loop: true);
             foreach (Vector3 p in points) F.Marker("Node", Palette.Purple, p + Vector3.up * 0.05f, 0.3f);
@@ -91,14 +90,14 @@ namespace GameAI.Demo
 
         public override void DrawPanel()
         {
-            GUILayout.Label($"Path offset multiplier: x{offsetScale:0.0}");
+            GUILayout.Label($"Множитель упреждения: x{offsetScale:0.0}");
             float s = GUILayout.HorizontalSlider(offsetScale, 0.3f, 2.5f);
             if (!Mathf.Approximately(s, offsetScale))
             {
                 offsetScale = s;
                 for (int i = 0; i < followers.Count; i++) followers[i].pathOffset = Offsets[i] * s;
             }
-            GUILayout.Label($"Waypoints visited: {tour.VisitedCount} / {tour.waypoints.Count}");
+            GUILayout.Label($"Посещено точек: {tour.VisitedCount} / {tour.waypoints.Count}");
         }
     }
 }
