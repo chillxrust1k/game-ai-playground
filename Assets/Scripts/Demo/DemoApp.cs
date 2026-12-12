@@ -30,7 +30,7 @@ namespace GameAI.Demo
         };
 
         static readonly string[] ShortNames =
-            { "Seek / Flee", "Pursue / Evade", "Arrive + обход", "Wander: блуждание", "Пути", "Баллистика", "Поиск пути A*" };
+            { "Погоня и бегство (Seek / Flee)", "Перехват и уклонение (Pursue / Evade)", "Прибытие и обход (Arrive)", "Блуждание (Wander)", "Следование по пути", "Баллистика", "Поиск пути A*" };
 
         readonly Dictionary<Color, Material> materialCache = new Dictionary<Color, Material>();
         Scenario current;
@@ -149,7 +149,7 @@ namespace GameAI.Demo
             GUILayout.BeginArea(new Rect(0, 0, panel, Screen.height), box);
             scroll = GUILayout.BeginScrollView(scroll);
 
-            GUILayout.Label("Game AI Playground", title);
+            GUILayout.Label("Песочница игрового ИИ", title);
             GUILayout.Label("Игровой ИИ на Unity: поведения движения, пути, баллистика и A*", small);
             GUILayout.Space(8 * scale);
 
